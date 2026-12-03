@@ -10,6 +10,7 @@ export type {
   ZoneOptions,
   WorldOptions,
   ZoneEvent,
+  ContactEvent,
   StepEvent,
   WorldEvents,
   Unsubscribe,

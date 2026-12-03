@@ -6,6 +6,7 @@
 - The core never contains scoring, timers, UI or game rules. It reports facts: positions, contacts, zone enter/exit, step ticks.
 - `apps/hoop-game` owns the score and the hoop crossing rule (`ShotTracker`).
 - `apps/ramp-lab` owns the stopwatch, run results and comparison (`LabSession`).
+- `apps/knockdown` owns pin counting, the first-hit rule and the bowling UI (`PinCounter`).
 - Apps never import from each other and never import Rapier directly. They import only `@realityforge/core`.
 - The visible mesh and the collider are separate. A GLB only changes appearance; the collider stays a sphere or box.
 

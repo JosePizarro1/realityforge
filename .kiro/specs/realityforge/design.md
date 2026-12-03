@@ -6,6 +6,7 @@
 packages/core/        @realityforge/core  (TS, ESM, built to dist/)
 apps/hoop-game/       Vite app, owns scoring
 apps/ramp-lab/        Vite app, owns timer and comparison
+apps/knockdown/       Vite app, owns pin counting (see .kiro/specs/knockdown)
 .kiro/                spec, steering, hooks
 ```
 
@@ -22,15 +23,16 @@ const ball = world.addBody({
   position?: Vec3, rotation?: Quat,
   friction?: number, restitution?: number, mass?: number,
   linearDamping?: number, angularDamping?: number, userData?: unknown,
+  reportContacts?: boolean,   // opt-in contact events (see .kiro/specs/knockdown)
 });
 ball.position / ball.rotation / ball.previousPosition / ball.linearVelocity / ball.mass
 ball.applyImpulse(v); ball.setActive(bool); ball.reset(); ball.remove();
-ball.on('zone:enter' | 'zone:exit', fn) -> unsubscribe
+ball.on('zone:enter' | 'zone:exit' | 'contact:start' | 'contact:end', fn) -> unsubscribe
 
 const zone = world.addZone({ id?, position, halfExtents, rotation? });
 zone.on('enter' | 'exit', fn) -> unsubscribe; zone.remove();
 
-world.on('zone:enter' | 'zone:exit' | 'step', fn) -> unsubscribe
+world.on('zone:enter' | 'zone:exit' | 'contact:start' | 'contact:end' | 'step', fn) -> unsubscribe
 world.advance(frameSeconds) -> number of fixed steps executed
 world.removeBody(id); world.dispose();
 

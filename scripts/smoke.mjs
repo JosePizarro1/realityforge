@@ -48,7 +48,11 @@ async function waitFor(fn, timeoutMs, label) {
 const servers = [];
 let browser;
 try {
-  servers.push(await startPreview('hoop-game', 4173), await startPreview('ramp-lab', 4174));
+  servers.push(
+    await startPreview('hoop-game', 4173),
+    await startPreview('ramp-lab', 4174),
+    await startPreview('knockdown', 4175),
+  );
   browser = await chromium.launch({
     executablePath: chromePath,
     headless: true,
@@ -142,6 +146,58 @@ try {
     check('lab: comparison is shown', /faster|slower/.test(cmp), cmp);
     await page.screenshot({ path: `${shots}/lab-compare.png` });
     check('lab: no browser errors', errors.length === 0, errors.join(' | '));
+    await page.close();
+  }
+
+  // ---------------- Knockdown ----------------
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.goto('http://localhost:4175/');
+    await page.waitForFunction(() => window.__rf?.game, null, { timeout: 15000 });
+    const ready = await page.evaluate(() => ({
+      count: document.getElementById('count').textContent,
+      pins: window.__rf.game.pins.length,
+    }));
+    check('knock: app loads with 10 pins and count 0', ready.count === '0' && ready.pins === 10, JSON.stringify(ready));
+    await page.screenshot({ path: `${shots}/knock-ready.png` });
+    await page.click('#roll');
+    const knocked = await waitFor(
+      async () => Number(await page.textContent('#count')) > 0,
+      20000,
+      'count > 0',
+    );
+    check('knock: roll knocks down pins', knocked, await page.textContent('#count'));
+    await page.waitForTimeout(2500);
+    const first = await page.textContent('#first-hit');
+    check('knock: first pin hit is shown', /^pin \d+$/.test(first ?? ''), first);
+    await page.screenshot({ path: `${shots}/knock-rolled.png` });
+    check('knock: roll disabled until reset', await page.isDisabled('#roll'));
+    await page.click('#reset-pins');
+    const afterReset = await page.evaluate(() => {
+      const g = window.__rf.game;
+      // Max tilt from upright, in degrees: up.y = 1 - 2(x^2 + z^2).
+      const maxTilt = Math.max(
+        ...g.pins.map((p) => {
+          const q = p.rotation;
+          return (Math.acos(Math.min(1, 1 - 2 * (q.x * q.x + q.z * q.z))) * 180) / Math.PI;
+        }),
+      );
+      return {
+        count: document.getElementById('count').textContent,
+        phase: g.phase,
+        maxTilt,
+        rollEnabled: !document.getElementById('roll').disabled,
+      };
+    });
+    check(
+      'knock: reset restores pins upright with count 0',
+      afterReset.count === '0' && afterReset.phase === 'ready' && afterReset.maxTilt < 1 && afterReset.rollEnabled,
+      JSON.stringify(afterReset),
+    );
+    check('knock: no browser errors', errors.length === 0, errors.join(' | '));
     await page.close();
   }
 } catch (err) {

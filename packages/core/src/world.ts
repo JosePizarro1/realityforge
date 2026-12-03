@@ -3,6 +3,7 @@ import { Emitter } from './emitter.js';
 import { IDENTITY_QUAT } from './math.js';
 import type {
   BodyOptions,
+  ContactEvent,
   Quat,
   StepEvent,
   Unsubscribe,
@@ -19,7 +20,12 @@ function initRapier(): Promise<void> {
   return rapierReady;
 }
 
-type BodyEvents = { 'zone:enter': ZoneEvent; 'zone:exit': ZoneEvent };
+type BodyEvents = {
+  'zone:enter': ZoneEvent;
+  'zone:exit': ZoneEvent;
+  'contact:start': ContactEvent;
+  'contact:end': ContactEvent;
+};
 type ZoneEvents = { enter: ZoneEvent; exit: ZoneEvent };
 
 export class Body {
@@ -119,7 +125,10 @@ export class Body {
     this.previousPosition = { ...this.initialPosition };
   }
 
-  /** Subscribe to zone events for this body only. */
+  /**
+   * Subscribe to zone or contact events for this body only.
+   * Contact events have `bodyA === this.id`.
+   */
   on<K extends keyof BodyEvents>(event: K, handler: (e: BodyEvents[K]) => void): Unsubscribe {
     this.assertAlive();
     return this.emitter.on(event, handler);
@@ -254,6 +263,7 @@ export class World {
         : RAPIER.ColliderDesc.cuboid(shape.halfExtents.x, shape.halfExtents.y, shape.halfExtents.z);
     colDesc.setFriction(options.friction ?? 0.5).setRestitution(options.restitution ?? 0);
     if (dynamic) colDesc.setMass(options.mass ?? 1);
+    if (options.reportContacts) colDesc.setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS);
     const collider = this.rapier.createCollider(colDesc, rb);
 
     const body = new Body(this, rb, collider, id, options);
@@ -334,7 +344,7 @@ export class World {
     this.stepCount++;
     const time = this.time;
     this.queue.drainCollisionEvents((h1, h2, started) => {
-      this.dispatchZoneEvent(h1, h2, started, time);
+      this.dispatchCollision(h1, h2, started, time);
     });
     const event: StepEvent = { step: this.stepCount, time, dt: this.fixedTimeStep };
     this.emitter.emit('step', event);
@@ -365,6 +375,26 @@ export class World {
 
   get listenerCount(): number {
     return this.emitter.listenerCount();
+  }
+
+  /**
+   * Routes one Rapier collision event. Pairs with a zone become zone events only;
+   * pairs of two live bodies become contact events. Anything else (for example a
+   * late stop event for a removed body) is dropped.
+   */
+  private dispatchCollision(h1: number, h2: number, started: boolean, time: number): void {
+    if (this.zoneByCollider.has(h1) || this.zoneByCollider.has(h2)) {
+      this.dispatchZoneEvent(h1, h2, started, time);
+      return;
+    }
+    const a = this.bodyByCollider.get(h1);
+    const b = this.bodyByCollider.get(h2);
+    if (!a || !b) return;
+    const event = started ? 'contact:start' : 'contact:end';
+    a._emit(event, { bodyA: a.id, bodyB: b.id, time });
+    // A handler on `a` may have removed `b` (or itself); removed bodies stay silent.
+    if (!b.isRemoved) b._emit(event, { bodyA: b.id, bodyB: a.id, time });
+    this.emitter.emit(event, { bodyA: a.id, bodyB: b.id, time });
   }
 
   private dispatchZoneEvent(h1: number, h2: number, started: boolean, time: number): void {

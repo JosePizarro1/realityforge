@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>RealityForge · Knockdown</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="count-panel">
+      <span class="label">PINS DOWN</span>
+      <span id="count">0</span>
+      <span class="sub">First hit: <strong id="first-hit">–</strong></span>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <aside id="controls">
+      <h1>Knockdown</h1>
+      <label>Direction <output id="yaw-out"></output>
+        <input id="yaw" type="range" min="-15" max="15" step="0.5" value="0" />
+      </label>
+      <label>Power <output id="power-out"></output>
+        <input id="power" type="range" min="3" max="10" step="0.1" value="7" />
+      </label>
+      <div class="row">
+        <button id="roll" class="primary">Roll</button>
+        <button id="reset-pins">Reset pins</button>
+      </div>
+      <p class="hint">Built with <code>@realityforge/core</code></p>
+    </aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

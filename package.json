@@ -9,10 +9,11 @@
   ],
   "scripts": {
     "prepare": "npm run build -w @realityforge/core",
-    "build": "npm run build -w @realityforge/core && npm run build -w @realityforge/hoop-game && npm run build -w @realityforge/ramp-lab",
+    "build": "npm run build -w @realityforge/core && npm run build -w @realityforge/hoop-game && npm run build -w @realityforge/ramp-lab && npm run build -w @realityforge/knockdown",
     "test": "npm run build -w @realityforge/core && npm test --workspaces --if-present",
     "dev:hoop": "npm run dev -w @realityforge/hoop-game",
     "dev:lab": "npm run dev -w @realityforge/ramp-lab",
+    "dev:knock": "npm run dev -w @realityforge/knockdown",
     "gen:sample": "node scripts/generate-sample-ball.mjs",
     "smoke": "node scripts/smoke.mjs"
   },

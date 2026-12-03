@@ -28,6 +28,11 @@ export interface BodyOptions {
   linearDamping?: number;
   angularDamping?: number;
   userData?: unknown;
+  /**
+   * Report `contact:start` / `contact:end` for pairs that include this body.
+   * Off by default, so worlds that do not need contacts emit nothing extra.
+   */
+  reportContacts?: boolean;
 }
 
 export interface ZoneOptions {
@@ -52,6 +57,15 @@ export interface ZoneEvent {
   time: number;
 }
 
+export interface ContactEvent {
+  /** Body id. In a `body.on(...)` handler this is always the subscribed body. */
+  bodyA: string;
+  /** Id of the other body. */
+  bodyB: string;
+  /** Simulated time in seconds when the event was produced. */
+  time: number;
+}
+
 export interface StepEvent {
   step: number;
   /** Simulated time in seconds after this step. */
@@ -62,6 +76,8 @@ export interface StepEvent {
 export interface WorldEvents {
   'zone:enter': ZoneEvent;
   'zone:exit': ZoneEvent;
+  'contact:start': ContactEvent;
+  'contact:end': ContactEvent;
   step: StepEvent;
 }
 
