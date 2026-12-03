@@ -123,6 +123,14 @@ describe('R1 bodies and bounce', () => {
     expect(ball.position.y).toBeLessThan(1.9);
   });
 
+  it('getBody finds a live body and returns undefined once it is removed', async () => {
+    const world = await createWorld();
+    const body = world.addBody({ id: 'crate', type: 'fixed', shape: { type: 'sphere', radius: 1 } });
+    expect(world.getBody('crate')).toBe(body);
+    body.remove();
+    expect(world.getBody('crate')).toBeUndefined();
+  });
+
   it('rejects duplicate ids', async () => {
     const world = await createWorld();
     world.addBody({ id: 'x', type: 'fixed', shape: { type: 'sphere', radius: 1 } });
