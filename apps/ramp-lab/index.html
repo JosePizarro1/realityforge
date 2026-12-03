@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>RealityForge · Ramp Lab</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="timer-panel">
+      <span class="label">TIME (simulated)</span>
+      <span id="timer">0.000</span><span class="unit"> s</span>
+      <div id="state">Ready</div>
+    </div>
+
+    <aside id="controls">
+      <h1>Ramp Lab</h1>
+      <label>Tilt <output id="tilt-out"></output>
+        <input id="tilt" type="range" min="5" max="40" step="1" value="20" />
+      </label>
+      <label>Friction <output id="friction-out"></output>
+        <input id="friction" type="range" min="0" max="1.5" step="0.05" value="0.5" />
+      </label>
+      <p id="pending-note" class="hint"></p>
+      <div class="row">
+        <button id="start" class="primary">Start test</button>
+        <button id="reset">Reset</button>
+      </div>
+      <section id="results">
+        <h2>Results</h2>
+        <div id="current-run" class="run">Current: no run yet</div>
+        <div id="previous-run" class="run">Previous: none</div>
+        <div id="comparison" class="comparison"></div>
+      </section>
+      <p class="hint">Built with <code>@realityforge/core</code></p>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

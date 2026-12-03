@@ -1,0 +1,25 @@
+{
+  "name": "realityforge",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TypeScript kit for 3D experiences with real-world objects.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "prepare": "npm run build -w @realityforge/core",
+    "build": "npm run build -w @realityforge/core && npm run build -w @realityforge/hoop-game && npm run build -w @realityforge/ramp-lab",
+    "test": "npm run build -w @realityforge/core && npm test --workspaces --if-present",
+    "dev:hoop": "npm run dev -w @realityforge/hoop-game",
+    "dev:lab": "npm run dev -w @realityforge/ramp-lab",
+    "gen:sample": "node scripts/generate-sample-ball.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}

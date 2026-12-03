@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run core tests on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the @realityforge/core test suite whenever a file under packages/core/ is saved.",
+      "matcher": "packages/core/",
+      "action": {
+        "type": "command",
+        "command": "npm test -w @realityforge/core 2>&1 | tail -30",
+        "timeout": 120
+      }
+    }
+  ]
+}
