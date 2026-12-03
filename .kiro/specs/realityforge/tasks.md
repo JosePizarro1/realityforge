@@ -25,5 +25,5 @@ Mark a task done only after its verification passes. Order follows the acceptanc
 
 ## Phase 4: Clean clone (R6)
 - [x] 4.1 README (English), `NOTICE-prototype.md`. Verify: manual review against R6.4.
-- [ ] 4.2 Clone to a temp dir, then `npm ci`, `npm test`, `npm run build`. Verify: all exit 0.
+- [x] 4.2 Clone to a temp dir, then `npm ci`, `npm test`, `npm run build`. Verify: all exit 0. (Done on commit 3a447b9: ci exit 0; tests 22 core + 22 hoop + 10 lab pass; build exit 0.)
 - [ ] 4.3 Record commands, results and pending items.
