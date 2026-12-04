@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@realityforge/core": "*",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "@realityforge/handoff": "*"
   },
   "devDependencies": {
     "@types/three": "^0.180.0"

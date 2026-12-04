@@ -9,15 +9,17 @@
   <body>
     <canvas id="scene"></canvas>
 
-    <div id="score-panel">
-      <span class="label">SCORE</span>
-      <span id="score">0</span>
+    <div id="score-panel" aria-label="Scoreboard">
+      <div class="stat main"><span class="label">POINTS</span><span id="score">0</span></div>
+      <div class="stat"><span class="label">SHOTS</span><span id="shots">0</span></div>
+      <div class="stat"><span class="label">ACCURACY</span><span id="accuracy">–</span></div>
     </div>
+    <div id="banner" role="status" aria-live="assertive"></div>
 
     <div id="status" role="status" aria-live="polite"></div>
 
     <aside id="controls">
-      <h1>Hoop Game</h1>
+      <h1>Hoop Game <span class="tag">Kiroween night</span></h1>
       <label>Direction <output id="yaw-out"></output>
         <input id="yaw" type="range" min="-30" max="30" step="1" value="0" />
       </label>
@@ -31,10 +33,36 @@
         <button id="launch" class="primary">Launch</button>
         <button id="reset-ball">Reset ball</button>
       </div>
-      <button id="new-game">New game</button>
+      <div class="row">
+        <button id="camera-mode" aria-pressed="false" title="Aim: click the court to shoot. Move: drag to look around.">Camera: aim</button>
+        <button id="reset-view">Reset view</button>
+      </div>
+      <p class="hint" id="shoot-hint">Click the court to shoot. Drag up for power, sideways for direction, then release. Right-drag or two fingers to look around; wheel or pinch to zoom.</p>
+      <div class="row">
+        <button id="new-game">New game</button>
+        <button id="sound" aria-pressed="false" title="Short synthesized sounds, off by default">Sound: off</button>
+      </div>
       <label class="file">Ball model (.glb)
         <input id="glb-input" type="file" accept=".glb,model/gltf-binary" />
       </label>
+      <section id="capture">
+        <h2>Photo to 3D</h2>
+        <label class="file">Photo of a round object
+          <input id="photo-input" type="file" accept="image/*" />
+        </label>
+        <canvas id="photo-thumb" width="208" height="120" aria-label="Selected photo"></canvas>
+        <div class="row">
+          <button id="example-photo">Example photo</button>
+          <button id="generate" disabled>Generate 3D</button>
+        </div>
+        <canvas id="preview" width="208" height="140" aria-label="Generated model preview"></canvas>
+        <div class="row">
+          <button id="export-glb" disabled>Export GLB</button>
+          <button id="open-ramp" class="accent" disabled>Open in Ramp Lab</button>
+        </div>
+        <p id="handoff-note" class="hint"></p>
+        <p class="hint">Plain, contrasting background with a margin around the object. Processed in your browser. The shape is an approximation; the collider stays a sphere.</p>
+      </section>
       <p class="hint">Built with <code>@realityforge/core</code></p>
     </aside>
 

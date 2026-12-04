@@ -1,20 +1,23 @@
 # RealityForge
 
-A TypeScript kit for building 3D experiences around real-world objects. Load a GLB model, give it physical properties, and program what happens when it touches something or crosses a zone.
+A TypeScript kit for building 3D experiences around real-world objects. Photograph a round object or load a GLB model, give it physical properties, and program what happens when it touches something or crosses a zone.
 
-One shared package, [`@realityforge/core`](packages/core), powers three separate apps:
+One shared package, [`@realityforge/core`](packages/core), powers two separate apps:
 
 | App | Folder | What it shows |
 |---|---|---|
 | Hoop Game | [`apps/hoop-game`](apps/hoop-game) | Throw a ball at a hoop. The app decides what counts as a basket. |
 | Ramp Lab | [`apps/ramp-lab`](apps/ramp-lab) | Roll a ball down a ramp and time it. The app owns the stopwatch and the comparison. |
-| Knockdown | [`apps/knockdown`](apps/knockdown) | Bowl at 10 pins. The app counts the pins down and shows which pin the ball hit first. |
+
+An optional second package, [`@realityforge/capture`](packages/capture), turns a photo into an approximate GLB in the browser. The Hoop Game uses it to generate and export a ball, and the Ramp Lab loads the exported file.
 
 Built for **Kiroween 2026, Skeleton Crew**.
 
+[Try the live demo](https://josepizarro1.github.io/realityforge/)
+
+![Hoop Game with a ball generated from a photo](docs/screenshots/hoop-photo.png)
 ![Hoop Game](docs/screenshots/hoop-scored.png)
 ![Ramp Lab](docs/screenshots/lab-compare.png)
-![Knockdown](docs/screenshots/knock-rolled.png)
 
 ## What the core does (and does not)
 
@@ -33,21 +36,73 @@ Requirements: Node 20+ and npm 10+.
 ```bash
 git clone https://github.com/JosePizarro1/realityforge.git
 cd realityforge
-npm install        # also builds @realityforge/core (prepare script)
+npm install        # also builds @realityforge/core and @realityforge/capture (prepare script)
 npm run dev:hoop   # http://localhost:5173
 npm run dev:lab    # http://localhost:5174
-npm run dev:knock  # http://localhost:5175
 ```
+
+### Demo suite (one origin, for the video)
+
+```bash
+npm run demo       # builds dist-demo/ and serves it at http://127.0.0.1:4180/
+node scripts/serve-demo.mjs --base /demo/realityforge/   # same folder under a subdirectory
+```
+
+`dist-demo/` holds a landing page and the two apps as sibling folders (`hoop-game/`, `ramp-lab/`). All links are relative, so the folder works at the root or under any subdirectory of a static host.
+
+In the suite, **Open in Ramp Lab** in the Hoop Game carries the generated mesh to the Ramp Lab in the same tab. It uses `@realityforge/handoff`:
+
+- The GLB goes into `sessionStorage` as base64 in a JSON envelope with a version, size, FNV-1a checksum, safe file name and timestamp.
+- The limit is 1 MB. Only a glTF 2.0 binary whose header length matches is accepted.
+- The Ramp Lab removes the entry before validating it, so it is used at most once. A tampered or expired entry is ignored with a message.
+- If storage is blocked or full, the Hoop Game stays on the page, keeps playing and points to *Export GLB*.
+- In separate runs (`dev:*`, single-app preview) the button is disabled with the same hint.
+- Manual *Export GLB* and GLB import work everywhere. Nothing is sent over the network.
 
 Other commands:
 
 ```bash
-npm test           # builds the core, then runs core + all app tests
-npm run build      # builds the core and all three apps
+npm test           # builds the packages, then runs core, capture and all app tests
+npm run build      # builds the three packages, the two apps and dist-demo/
 npm run smoke      # browser smoke test (needs Google Chrome, run after build)
 ```
 
-Both apps ship with a sample ball (`packages/core/assets/sample-ball.glb`). In the Hoop Game you can pick another `.glb` file with the file input. If the file is invalid you get an error message and the current ball keeps working.
+Every app starts with a sample ball (`packages/core/assets/sample-ball.glb`), so it works with no photo. In the Hoop Game and the Ramp Lab you can pick another `.glb` file. If the file is invalid you get an error message and the current ball keeps working.
+
+### Photo to 3D (`@realityforge/capture`)
+
+In the Hoop Game, open **Photo to 3D**:
+
+1. Choose a photo of one round object (ball, fruit, bottle) on a plain background that contrasts with it, with a margin around the object. *Example photo* loads a bundled pumpkin.
+2. Press **Generate 3D**. Each row of the silhouette is spun around the vertical axis into a mesh, which becomes the ball and spins in the preview.
+3. Press **Export GLB** to download it, then load that file in the Ramp Lab and run the experiment with any tilt.
+
+How it behaves:
+
+- Everything runs in the browser. Nothing is uploaded and no key is needed.
+- The shape is an **approximation**: the back of the object mirrors the front.
+- The collider is still a sphere of the same radius and mass, so launches, scores and lab times do not change.
+- Rejected inputs show a message and keep the previous ball:
+  - a file that is not an image, or is larger than 15 MB;
+  - a photo that cannot be decoded;
+  - a uniform or low-contrast photo;
+  - an object that touches the edge of the photo or is too small.
+
+```ts
+import { photoToGlb, CaptureError } from '@realityforge/capture';
+import { fileToRgba, downloadGlb } from '@realityforge/capture/browser';
+import { loadGlb, normalizeModel } from '@realityforge/core';
+
+try {
+  const { glb, triangles } = photoToGlb(await fileToRgba(file)); // pure, also runs in Node
+  const ball = normalizeModel(await loadGlb(glb.slice().buffer), { diameter: 0.24 });
+  downloadGlb(glb, 'my-ball.glb');
+} catch (err) {
+  if (err instanceof CaptureError) showMessage(err.message); // err.code: 'touches-edge', ...
+}
+```
+
+`@realityforge/capture` has no runtime dependencies and the core does not depend on it. The Ramp Lab does not depend on it either: the Ramp Lab imports GLBs through the core and takes handoffs through `@realityforge/handoff`, which depends on nothing.
 
 ### Hoop Game rules
 
@@ -57,8 +112,30 @@ A point is scored when the ball **center** crosses the hoop plane **downward** i
 
 The timer measures **simulated** time from release until the ball enters the goal zone, and stops once. Tilt and friction apply to the next run. The previous run is kept and compared with the current one.
 
-### Knockdown rules
-Set the direction and power, then press *Roll*. A pin is down when it tilts more than 45° from upright **or** falls into the pit behind the pins, and each pin counts at most once per roll. The count updates while the pins fall. The first pin the ball touches is shown, using standard numbering (1 is the head pin, 7 to 10 the back row from left to right). *Roll* stays disabled until *Reset pins*, which puts all 10 pins upright at their spots, returns the ball and sets the count to 0. The counting rules live in a pure `PinCounter` class in the app.
+## Packages and quickstart outside the monorepo
+
+| Package | What | Runtime dependencies | License |
+|---|---|---|---|
+| [`@realityforge/core`](packages/core/README.md) | physics, zones, contacts, GLB normalization | `@dimforge/rapier3d-compat`; peer `three` | MIT |
+| [`@realityforge/capture`](packages/capture/README.md) | photo to approximate GLB | none | MIT |
+| [`@realityforge/handoff`](packages/handoff/README.md) | GLB between pages in one tab | none | MIT |
+
+None of them is published to npm yet. To use them in another project:
+
+```bash
+npm run pack:packages        # builds the three packages, writes dist-pack/*.tgz (git-ignored)
+npm run verify:quickstart    # installs the tarballs into a clean temp copy of examples/quickstart, builds and runs it
+```
+
+[`examples/quickstart`](examples/quickstart/README.md) is a minimal Vite and TypeScript app. It drops a ball that uses the sample GLB as its appearance and reports when it reaches a zone, through the public core API only. `verify:quickstart` checks it in a fresh temporary folder outside the repository:
+
+- it installs the three `.tgz` files (no links, no aliases, no symlinks into the repo; the script asserts this);
+- `npm run build` and the Node `npm run check` pass;
+- the built page in headless Chrome shows the arrival, makes no outside requests and logs no errors.
+
+The temp folder is deleted afterwards, and the screenshot is in `docs/screenshots/quickstart.png`.
+
+The install needs network access to the npm registry for `three`, Rapier, Vite and TypeScript. Only the `@realityforge/*` packages come from the local tarballs.
 
 ## Use the package in another app
 
@@ -127,46 +204,110 @@ ball.on('contact:end', (e) => console.log('ball left', e.bodyB));
 
 ```
 .kiro/specs/realityforge/   requirements.md, design.md, tasks.md
-.kiro/specs/knockdown/      contact events + Knockdown (K1 to K5)
+.kiro/specs/knockdown/      contact events + Knockdown (K1 to K5); the app is retired, spec kept
+.kiro/specs/photo-capture/  photo to GLB, Hoop and Ramp integration (P1 to P6)
+.kiro/specs/demo-handoff/   demo suite, Open in Ramp Lab, layout (H1 to H5)
 .kiro/steering/             architecture.md
 .kiro/hooks/                test-core-on-save.json
 packages/core/              @realityforge/core
+packages/capture/           @realityforge/capture (optional photo to GLB)
+packages/handoff/           @realityforge/handoff (GLB between apps in the same tab)
+site/                       landing page of the demo suite
+examples/quickstart/        standalone Vite + TS app that installs the .tgz packages
 apps/hoop-game/             scoring rules live here
 apps/ramp-lab/              stopwatch and comparison live here
-apps/knockdown/             pin counting (PinCounter) lives here
-scripts/                    sample GLB generator, browser smoke test
+scripts/                    sample generators, demo build/server, pack, quickstart check, smoke test
 docs/screenshots/           captured by the smoke test
 ```
 
 ## How we used Kiro
 
-**Spec first.** Before writing code we wrote `.kiro/specs/realityforge/`:
-- `requirements.md` defines numbered acceptance criteria. Example: *R4.5* (a basket is a downward center crossing within `innerRadius - ballRadius`, compared before and after the physics step) and *R4.6/R4.7* (upward crossing, shot outside and rebound after a basket score zero; at most one point per launch).
-- `design.md` fixes the public API and the decisions (Rapier sensors for zones, crossing detection done in the app, sphere collider independent of the GLB).
-- `tasks.md` orders the work so it can be verified in four steps: ball falls and launches, one basket = one point, the lab imports the same package, clean-clone build.
-- The tests cite those IDs (`R4.5 valid crossing`, `R4.7 single point per shot`, `R5.2 goal detection`).
+Everything below can be checked in the repository and its history:
 
-**Steering.** `.kiro/steering/architecture.md` states the rule that kept the project clean: the core never contains scoring or timers, the score belongs to the hoop game, the stopwatch to the lab, and apps only import `@realityforge/core`. It also lists the public API a third experience should use.
+| Commit | Content |
+|---|---|
+| `e4e4807` | core, hoop game, ramp lab, spec, steering, hook |
+| `3a447b9` | license and hook evidence |
+| `bfc583b` | contact events and Knockdown (Knockdown later retired; the events stay in the core) |
 
-**Hook.** `.kiro/hooks/test-core-on-save.json` runs `npm test -w @realityforge/core` on `PostFileSave` for paths matching `packages/core/`.
-- Verification status: Kiro reported the hook as active only from the next session, so during the build session it **did not fire automatically**. We verified the hook file and ran its exact command by hand after a real change to `packages/core/src/world.ts` (all core tests passed). The run is recorded in [`docs/hook-evidence.md`](docs/hook-evidence.md). Automatic triggering still needs to be confirmed in a new session.
+The photo capture work is not committed yet.
 
-**A real example of the loop.** The first browser smoke test failed: the default shot did not score even though the Node tests passed. Reproducing it in the core showed that a body held inactive and then released lost its impulse, because Rapier reports mass 0 right after re-enabling a body. The fix (use the configured mass) went into `packages/core/src/world.ts` together with a regression test in the core and one in the hoop game, and the smoke test then passed 18/18.
+**Specs before code.** Each feature has a spec in `.kiro/specs/` with numbered EARS requirements, a design and a task list, written before the code:
+
+| Spec | IDs | Example |
+|---|---|---|
+| `realityforge/` | R1 to R6 | *R4.5*: a basket is a downward crossing of the ball center inside `innerRadius - ballRadius` |
+| `knockdown/` | K1 to K5 | *K1.5*: contacts with a zone produce zone events only (app retired; K1 core events remain) |
+| `photo-capture/` | P1 to P6 | *P4.3*: a failed photo keeps the previous model |
+
+Test names cite these IDs (`R4.7 single point per shot`, `K1.7 a removed body emits nothing`, `P3.2 the exported GLB loads back through @realityforge/core`). Tasks are marked done only after their verification ran.
+
+**Tests first, observed failing.**
+- Contact events: the 11 core tests in `packages/core/test/contacts.test.ts` were run before the implementation. 6 failed and 5 passed. The 5 check that nothing is emitted, so they pass vacuously until real events exist. After the implementation all 33 core tests passed.
+- Capture: the 14 tests in `packages/capture/test/capture.test.ts` all failed first (`extractSilhouette is not a function`), then passed.
+
+**Steering.** `.kiro/steering/architecture.md` sets the rules:
+- The core holds no game rules.
+- Each app owns its rules (`ShotTracker`, `LabSession`, `PinCounter`).
+- Apps import only the packages, never Rapier or each other.
+- Every core change needs a core test.
+
+Knockdown (since retired) needed a new capability, so contact events went into the core as a generic, opt-in feature with tests. They stay in the core. Photo capture went into a separate optional package, so the core stayed unchanged.
+
+**Hook.** `.kiro/hooks/test-core-on-save.json` runs `npm test -w @realityforge/core` on `PostFileSave` for `packages/core/`.
+- Its original command piped into `tail -30`. With a forced failure, that pipe returned exit 0 and hid the failure. Without the pipe the same check returns 1, so the pipe was removed.
+- Automatic firing has **not been observed**. Agent and shell writes to `packages/core/` produced no hook output, and a human editor save has not been tested yet. The core suite always runs through `npm test`.
+- Details: [`docs/hook-evidence.md`](docs/hook-evidence.md).
+
+**Real examples of the loop.**
+- *Hoop Game.* The first browser smoke test failed: the default shot did not score although the Node tests passed. A body held inactive and then released lost its impulse, because Rapier reports mass 0 right after re-enabling a body. The fix (use the configured mass) went into `packages/core/src/world.ts` with regression tests in the core and in the hoop game.
+- *Photo capture.* The first smoke run with photo capture passed 36/38. The exported GLB was saved under a temporary name, so re-importing it showed a different file name than the app's `pumpkin.glb`. The smoke test now writes `pumpkin.glb` into a unique temporary folder, removes the folder at the end, and passes 38/38.
+- *Demo layout.* The first run with the new suite checks passed 68/71. On desktop and on a 390×844 phone, the Ramp Lab tilt slider was 16 px tall, below the 36 px target the checks require. The sliders got a 36 px touch target, the check was kept as written, and the next run passed 71/71.
+
+**Current status** (2026-12-03, after the visual polish and the removal of Knockdown). Commands were run one after another, because `npm test` and `npm run build` both rewrite `packages/*/dist`:
+
+| Check | Status |
+|---|---|
+| `npm test` | passes: 103 unit tests (33 core, 15 capture, 9 handoff, 32 Hoop Game, 14 Ramp Lab) |
+| `npm run build` | passes: 3 packages, 2 apps and `dist-demo/` |
+| HTTP check of `dist-demo/` | passes at `/` and under `/demo/realityforge/`: the landing page links exactly `./hoop-game/` and `./ramp-lab/`, both return 200, `knockdown/` returns 404 |
+| `npm run smoke` (full browser run) | **pending**. The last run stopped at its first step: with the new court and lighting, the Hoop Game took 18 to 38 s to start in headless Chrome with software rendering (about 0.3 fps), and the harness waits 15 s. Its 16 new checks for the polish have not run yet. |
+| Interactive check in a real browser | done by hand: example photo, then 3D in 26 ms (3280 triangles), a basket, the same `pumpkin.glb` in the Ramp Lab, 2.667 s at 15° and 1.933 s at 30° |
+| `npm run verify:quickstart` | last passed 16/16 on 2026-12-03 19:15; not re-run since |
+| Published demo | not published yet; to verify once hosted |
+
+History: on 2026-12-03 19:15, before the polish and with three apps, the full smoke passed 71/71.
+
+Limits:
+- The quickstart install needs the npm registry for third-party dependencies.
+- Browsers were Chrome only, with a 390×844 touch viewport for phones. No real phones, Safari or Firefox.
+
+## Demo script (about 2 minutes)
+
+Start with `npm run demo` and open `http://127.0.0.1:4180/`.
+
+1. **0:00 Hook.** On the landing page: "RealityForge: photograph a real object, shoot it, then roll it down a ramp." Click *Hoop Game*.
+2. **0:15 Photo to 3D.** Press *Example photo* and *Generate 3D*. The pumpkin appears in the preview and becomes the ball; point at the generation time and triangle count. Optionally, upload a blank photo to show the error and that the ball stays.
+3. **0:40 Basket.** Press *Launch*. It scores 1, and the rebounds add nothing. "The collider is still a sphere; the photo only changes the look."
+4. **0:55 Open in Ramp Lab.** One click: the Ramp Lab opens with the same pumpkin ("Ball from the Hoop Game: pumpkin.glb"). Run at tilt 15, then at 30. The second run is faster and the comparison shows it. "No server: the GLB moved inside this tab." *Export GLB* still gives the file for manual use.
+5. **1:25 Kiro.** Show `.kiro/specs/demo-handoff/requirements.md` (H-IDs), a test named after an ID, the steering rule, and the hook with its exit-code fix.
+6. **1:50 Close.** "One core, two optional packages, two apps, one origin."
 
 ## Previous prototype
 
-The original idea included an HTML prototype that turns the silhouette of a round object into an approximate GLB mesh. **No code or assets from that prototype are included in this repository.** The sample GLB is generated by `scripts/generate-sample-ball.mjs`, written in this project. Silhouette conversion is not part of this delivery. See [`NOTICE-prototype.md`](NOTICE-prototype.md).
+Photo to 3D is a TypeScript rewrite of the algorithm in the HTML prototype `RealityForge_Demo.html`. The prototype was created on 2026-12-02 in a ChatGPT/Codex conversation with the user, outside this repository and not in Kiro. The TypeScript adaptation and the integration into this repository were done with Kiro. The reused parts are the background detection, the row rules, the revolution and the GLB layout. Validation, normals, the PBR material, typed errors and the browser input are new. The camera, renderer, UI and TripoSR script were not reused. The list of reused parts, with file names and changes, is in [`NOTICE-prototype.md`](NOTICE-prototype.md).
 
 ## License
 
 MIT, see [`LICENSE`](LICENSE).
 
-## Not in this first delivery
+## Not in this delivery
 
-Camera capture, AI reconstruction, the live prompt editor and MCP. During the hackathon, natural language is used inside Kiro to build on this API.
+Camera capture, AI reconstruction (for example TripoSR), textured meshes, the live prompt editor and MCP.
 
 ## Known limits
 
 - The browser bundle is large (about 2.8 MB, mostly Three.js and the Rapier WASM inlined as base64).
 - Goal and zone events fire when the ball volume touches the zone, not exactly when its center crosses it.
 - The rendering does not interpolate between physics steps.
+- Photo to 3D only suits round, roughly symmetric objects on a plain background. The back mirrors the front, and busy backgrounds are rejected rather than cleaned up.

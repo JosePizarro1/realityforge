@@ -1,0 +1,40 @@
+{
+  "name": "@realityforge/capture",
+  "version": "0.1.0",
+  "description": "Optional photo-to-GLB for RealityForge: revolves the silhouette of a round object into an approximate mesh. Runs locally, no services.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JosePizarro1/realityforge.git",
+    "directory": "packages/capture"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./assets/*": "./assets/*"
+  },
+  "files": [
+    "assets",
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@realityforge/core": "*",
+    "@types/three": "^0.180.0",
+    "three": "^0.180.0"
+  }
+}

@@ -28,10 +28,28 @@ using deprecated parameters for the initialization function; pass a single objec
    Duration  913ms (transform 129ms, setup 0ms, collect 320ms, tests 121ms, environment 0ms, prepare 278ms)
 ```
 
-## Run 2 (new session): to fill in
+## Run 2 (session of 2026-12-02/03: Knockdown and photo capture)
 
-1. Open the project in a new Kiro session.
-2. Save any file under `packages/core/` (for example add a comment to `packages/core/src/world.ts`).
-3. Record here whether the hook fired and paste its output. If it did not fire, check the hook format against the current Kiro hooks documentation.
+Automatic trigger: **not observed.**
 
-Status: automatic firing **unconfirmed**.
+- Real changes under `packages/core/` in this session:
+  - The agent wrote `packages/core/test/contacts.test.ts` with its file-write tool.
+  - The agent edited `packages/core/src/world.ts`, `types.ts` and `index.ts` with a shell script.
+- No hook output reached the agent after any of these writes. A hook that is configured to fire only on editor saves (`PostFileSave`) may not fire on agent or shell writes. A human save in the editor was not tested.
+- The core tests were run explicitly instead: `npm test -w @realityforge/core`, 33 tests passed.
+
+### Exit code fix
+
+The previous command was `npm test -w @realityforge/core 2>&1 | tail -30`. The pipe returns the exit code of `tail`, so a failing test run still reported success. The check was run on 2026-12-03 11:12 -05, forcing a failure with a test file that does not exist:
+
+| Command | Forced failure | Real run |
+|---|---|---|
+| `npm test -w @realityforge/core -- test/does-not-exist.test.ts 2>&1 \| tail -30` | exit **0** (failure hidden) | |
+| `npm test -w @realityforge/core -- test/does-not-exist.test.ts` | exit **1** | |
+| `npm test -w @realityforge/core` | | exit 0, 33 tests passed |
+
+The hook now runs `npm test -w @realityforge/core` with no pipe. The hook tool reported that the change becomes active at the next session start.
+
+## Still pending
+
+Confirm automatic firing: in a new session, save a file under `packages/core/` from the editor and record here whether the hook output appears. Until then, automatic execution is **unconfirmed**. Local delivery does not depend on it, because `npm test` runs the same suite.

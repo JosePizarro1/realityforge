@@ -8,14 +8,18 @@
     "apps/*"
   ],
   "scripts": {
-    "prepare": "npm run build -w @realityforge/core",
-    "build": "npm run build -w @realityforge/core && npm run build -w @realityforge/hoop-game && npm run build -w @realityforge/ramp-lab && npm run build -w @realityforge/knockdown",
-    "test": "npm run build -w @realityforge/core && npm test --workspaces --if-present",
+    "prepare": "npm run build -w @realityforge/core && npm run build -w @realityforge/capture && npm run build -w @realityforge/handoff",
+    "build": "npm run build -w @realityforge/core && npm run build -w @realityforge/capture && npm run build -w @realityforge/handoff && npm run build -w @realityforge/hoop-game && npm run build -w @realityforge/ramp-lab && node scripts/build-demo.mjs",
+    "test": "npm run build -w @realityforge/core && npm run build -w @realityforge/capture && npm run build -w @realityforge/handoff && npm test --workspaces --if-present",
     "dev:hoop": "npm run dev -w @realityforge/hoop-game",
     "dev:lab": "npm run dev -w @realityforge/ramp-lab",
-    "dev:knock": "npm run dev -w @realityforge/knockdown",
     "gen:sample": "node scripts/generate-sample-ball.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "gen:photo": "node scripts/generate-sample-photo.mjs",
+    "demo:build": "npm run build -w @realityforge/core && npm run build -w @realityforge/capture && npm run build -w @realityforge/handoff && node scripts/build-demo.mjs",
+    "demo": "npm run demo:build && node scripts/serve-demo.mjs",
+    "pack:packages": "node scripts/pack-packages.mjs",
+    "verify:quickstart": "node scripts/verify-quickstart.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2",

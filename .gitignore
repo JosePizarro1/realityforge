@@ -3,3 +3,8 @@ dist/
 *.log
 .DS_Store
 .vite/
+dist-demo/
+dist-pack/
+examples/*/node_modules/
+examples/*/dist/
+examples/*/dist-check/

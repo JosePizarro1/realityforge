@@ -4,11 +4,11 @@
     {
       "name": "Run core tests on save",
       "trigger": "PostFileSave",
-      "description": "Runs the @realityforge/core test suite whenever a file under packages/core/ is saved.",
+      "description": "Runs the @realityforge/core test suite whenever a file under packages/core/ is saved. No pipe, so a failing test gives a non-zero exit code.",
       "matcher": "packages/core/",
       "action": {
         "type": "command",
-        "command": "npm test -w @realityforge/core 2>&1 | tail -30",
+        "command": "npm test -w @realityforge/core",
         "timeout": 120
       }
     }

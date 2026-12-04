@@ -2,6 +2,12 @@
   "name": "@realityforge/core",
   "version": "0.1.0",
   "description": "Physics, fixed-step simulation, zones and GLB normalization for RealityForge experiences.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JosePizarro1/realityforge.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,7 +18,12 @@
     },
     "./assets/*": "./assets/*"
   },
-  "files": ["dist", "assets"],
+  "files": [
+    "assets",
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run"

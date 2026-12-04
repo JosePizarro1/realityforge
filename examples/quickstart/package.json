@@ -1,0 +1,22 @@
+{
+  "name": "realityforge-quickstart",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Minimal Vite + TypeScript app using @realityforge/core: drop the sample GLB and detect when it reaches a zone.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "vite build --ssr src/check.ts --outDir dist-check --emptyOutDir && node dist-check/check.js"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.180.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0"
+  }
+}

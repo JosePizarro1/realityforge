@@ -33,7 +33,12 @@
         <div id="current-run" class="run">Current: no run yet</div>
         <div id="previous-run" class="run">Previous: none</div>
         <div id="comparison" class="comparison"></div>
+        <div id="chart" class="chart empty" role="img" aria-label="Measured times">Run the test to chart its time.</div>
       </section>
+      <label class="file">Ball model (.glb)
+        <input id="glb-input" type="file" accept=".glb,model/gltf-binary" />
+      </label>
+      <p id="model-status" class="hint" role="status" aria-live="polite">Ball: sample-ball.glb</p>
       <p class="hint">Built with <code>@realityforge/core</code></p>
     </aside>
 

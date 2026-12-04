@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>RealityForge · Kiroween demo</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      body { margin: 0; min-height: 100vh; background: #0e0a14; color: #f2ecff; }
+      main { max-width: 860px; margin: auto; padding: 40px 20px; }
+      h1 { margin: 0 0 6px; font-size: clamp(28px, 6vw, 44px); color: #ff8a3d; }
+      p { color: #c9bfe0; line-height: 1.5; max-width: 62ch; }
+      ol { color: #c9bfe0; line-height: 1.6; padding-left: 20px; }
+      .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 24px 0; }
+      a.app {
+        display: block; padding: 16px; border-radius: 12px; border: 1px solid #3a2a55;
+        background: #1a1226; color: inherit; text-decoration: none; min-height: 44px;
+      }
+      a.app:hover, a.app:focus-visible { border-color: #ff8a3d; outline: none; }
+      a.app strong { display: block; font-size: 18px; margin-bottom: 4px; color: #ffb680; }
+      a.app span { font-size: 14px; color: #c9bfe0; }
+      small { color: #9a8bb5; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>RealityForge</h1>
+      <p>Photograph a round object and turn it into a 3D ball in your browser. Shoot it in the Hoop Game, then carry it to the Ramp Lab with one click. Both run on the same TypeScript core.</p>
+      <nav class="apps" aria-label="Experiences">
+        <a class="app" id="link-hoop" href="./hoop-game/"><strong>Hoop Game</strong><span>Photo to 3D, then shoot a basket. Open the ball in the Ramp Lab.</span></a>
+        <a class="app" id="link-lab" href="./ramp-lab/"><strong>Ramp Lab</strong><span>Roll the ball down a ramp, time it, compare tilts.</span></a>
+      </nav>
+      <ol>
+        <li>Hoop Game: <em>Example photo</em>, then <em>Generate 3D</em>, then <em>Launch</em>.</li>
+        <li><em>Open in Ramp Lab</em>: the same mesh appears there.</li>
+        <li>Run at two tilts and compare.</li>
+      </ol>
+      <small>Everything runs locally. Photos and models never leave this browser tab.</small>
+    </main>
+  </body>
+</html>

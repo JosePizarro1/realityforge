@@ -1,4 +1,5 @@
 import { createWorld, type Body, type Vec3, type World } from '@realityforge/core';
+import { ShotOutcome, type ShotResult } from './shotOutcome.js';
 import { ShotTracker, type CrossResult, type HoopSpec } from './shotTracker.js';
 
 export const BALL_RADIUS = 0.12;
@@ -41,6 +42,9 @@ export type Phase = 'ready' | 'flying';
 export class HoopGame {
   phase: Phase = 'ready';
   private scoreListeners: Array<(score: number) => void> = [];
+  private shotListeners: Array<(result: ShotResult) => void> = [];
+  /** Shots, made shots and the basket-or-miss result of each launch (HUD only). */
+  readonly outcome = new ShotOutcome(3);
 
   constructor(
     readonly world: World,
@@ -50,12 +54,39 @@ export class HoopGame {
     ball.setActive(false); // hold the ball at the start until launched
     world.on('step', () => {
       const result = tracker.update(ball.previousPosition, ball.position);
-      if (result === 'score') for (const cb of this.scoreListeners) cb(tracker.score);
+      if (result === 'score') {
+        for (const cb of this.scoreListeners) cb(tracker.score);
+        this.emitShot(this.outcome.score(world.time));
+      } else if (this.outcome.tick(world.time) === 'miss') {
+        // Once "Miss" is shown, a late rattle-in no longer counts for this launch.
+        tracker.endShot();
+        this.emitShot('miss');
+      }
     });
   }
 
   get score(): number {
     return this.tracker.score;
+  }
+
+  get shots(): number {
+    return this.outcome.shots;
+  }
+
+  get made(): number {
+    return this.outcome.made;
+  }
+
+  /** Called once per launch with 'score' or 'miss'. Returns an unsubscribe function. */
+  onShot(cb: (result: ShotResult) => void): () => void {
+    this.shotListeners.push(cb);
+    return () => {
+      this.shotListeners = this.shotListeners.filter((f) => f !== cb);
+    };
+  }
+
+  private emitShot(result: ShotResult | null): void {
+    if (result) for (const cb of [...this.shotListeners]) cb(result);
   }
 
   onScore(cb: (score: number) => void): () => void {
@@ -72,12 +103,14 @@ export class HoopGame {
     this.ball.setActive(true);
     this.ball.applyImpulse({ x: v.x * m, y: v.y * m, z: v.z * m });
     this.tracker.launch();
+    this.outcome.launch(this.world.time);
     this.phase = 'flying';
     return true;
   }
 
   /** Puts the ball back at the start. Keeps the score. */
   resetBall(): void {
+    this.emitShot(this.outcome.abandon());
     this.ball.reset();
     this.ball.setActive(false);
     this.tracker.endShot();
@@ -88,6 +121,7 @@ export class HoopGame {
   newGame(): void {
     this.resetBall();
     this.tracker.newGame();
+    this.outcome.newGame();
   }
 
   advance(frameSeconds: number): number {

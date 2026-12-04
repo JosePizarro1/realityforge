@@ -1,0 +1,29 @@
+{
+  "name": "@realityforge/handoff",
+  "version": "0.1.0",
+  "description": "Hands one GLB from one RealityForge app to another in the same browser tab via sessionStorage. Validated, size-limited, consumed once. No dependencies.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JosePizarro1/realityforge.git",
+    "directory": "packages/handoff"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  }
+}
