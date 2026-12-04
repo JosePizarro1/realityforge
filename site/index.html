@@ -2,41 +2,146 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="RealityForge: turn a photo of a round object into a 3D ball, shoot it in the Hoop Game and test it in the Ramp Lab. Runs locally in your browser." />
+    <meta name="theme-color" content="#160d1b" />
     <link rel="icon" href="data:," />
-    <title>RealityForge · Kiroween demo</title>
+    <title>RealityForge</title>
     <style>
-      :root { color-scheme: dark; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
-      body { margin: 0; min-height: 100vh; background: #0e0a14; color: #f2ecff; }
-      main { max-width: 860px; margin: auto; padding: 40px 20px; }
-      h1 { margin: 0 0 6px; font-size: clamp(28px, 6vw, 44px); color: #ff8a3d; }
-      p { color: #c9bfe0; line-height: 1.5; max-width: 62ch; }
-      ol { color: #c9bfe0; line-height: 1.6; padding-left: 20px; }
-      .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 24px 0; }
-      a.app {
-        display: block; padding: 16px; border-radius: 12px; border: 1px solid #3a2a55;
-        background: #1a1226; color: inherit; text-decoration: none; min-height: 44px;
+      /* Night winter forge: plum/charcoal base, warm amber for the main action, mint for focus. */
+      :root {
+        color-scheme: dark;
+        --ink: #160d1b;          /* charcoal plum: page base and fallback while the art is missing */
+        --plum: #2a1830;
+        --ember: #3d1f2b;        /* warm glow where the protagonist stands */
+        --amber: #ffb547;
+        --amber-hi: #ffc76e;
+        --amber-ink: #24140a;
+        --mint: #6ff0c4;
+        --text: #fff4e6;
+        --text-soft: #e6d8ec;
+        --text-dim: #c9b8d4;
+        --art: url("./assets/forge-zombie.webp");
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       }
-      a.app:hover, a.app:focus-visible { border-color: #ff8a3d; outline: none; }
-      a.app strong { display: block; font-size: 18px; margin-bottom: 4px; color: #ffb680; }
-      a.app span { font-size: 14px; color: #c9bfe0; }
-      small { color: #9a8bb5; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: var(--ink); color: var(--text); }
+
+      /* The illustration is a CSS layer: if the file is missing, only the gradients and the base color show. */
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 48px 24px;
+        background:
+          /* readability: dark across the centered content, opening toward the art on the right */
+          linear-gradient(90deg, rgba(22, 13, 27, 0.97) 0%, rgba(22, 13, 27, 0.9) 50%, rgba(22, 13, 27, 0.45) 78%, rgba(22, 13, 27, 0.12) 100%),
+          var(--art) right bottom / auto 100% no-repeat,
+          radial-gradient(ellipse 45% 70% at 82% 62%, var(--ember) 0%, var(--plum) 45%, var(--ink) 80%),
+          var(--ink);
+      }
+
+      .menu {
+        width: min(100%, 560px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 28px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(52px, 10.5vw, 128px);
+        line-height: 0.95;
+        font-weight: 900;
+        letter-spacing: -0.035em;
+        color: var(--text);
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 0 34px rgba(255, 181, 71, 0.22);
+      }
+      .tagline {
+        margin: -12px 0 0;
+        max-width: 34ch;
+        font-size: clamp(17px, 2.2vw, 21px);
+        line-height: 1.45;
+        color: var(--text-soft);
+      }
+
+      nav { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+      nav a {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        width: 100%;
+        min-height: 72px;
+        justify-content: center;
+        padding: 14px 22px;
+        border-radius: 14px;
+        text-decoration: none;
+        border: 2px solid transparent;
+        transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+      }
+      nav a .label { font-size: clamp(21px, 2.6vw, 25px); font-weight: 800; letter-spacing: 0.01em; }
+      nav a .purpose { font-size: 15px; line-height: 1.35; }
+
+      /* Primary: the start of the demo. */
+      #link-hoop { background: var(--amber); color: var(--amber-ink); box-shadow: 0 8px 28px rgba(255, 181, 71, 0.28); }
+      #link-hoop .purpose { color: #4a2c12; }
+      #link-hoop:hover { background: var(--amber-hi); }
+      /* Secondary. */
+      #link-lab { background: rgba(42, 24, 48, 0.92); color: var(--text); border-color: rgba(111, 240, 196, 0.55); }
+      #link-lab .purpose { color: var(--text-dim); }
+      #link-lab:hover { border-color: var(--mint); background: rgba(52, 30, 60, 0.95); }
+
+      nav a:hover { transform: translateY(-1px); }
+      nav a:focus-visible { outline: 3px solid var(--mint); outline-offset: 4px; }
+      nav a:active { transform: translateY(1px); }
+
+      .tip { margin: 0; max-width: 46ch; font-size: 15px; line-height: 1.5; color: var(--text-dim); }
+      .tip strong { color: var(--text-soft); font-weight: 600; }
+      .local { margin: 0; font-size: 13px; color: var(--text-dim); }
+
+      /* Phones and narrow windows: the art sits on top and stays visible, the menu below it. */
+      @media (max-width: 760px) {
+        .hero {
+          place-items: end center;
+          padding: 46svh 18px calc(28px + env(safe-area-inset-bottom));
+          background:
+            linear-gradient(180deg, rgba(22, 13, 27, 0) 0%, rgba(22, 13, 27, 0.15) 34%, rgba(22, 13, 27, 0.88) 54%, var(--ink) 66%),
+            var(--art) right top / auto 53svh no-repeat,
+            radial-gradient(ellipse 80% 38% at 50% 26%, var(--ember) 0%, var(--plum) 50%, var(--ink) 85%),
+            var(--ink);
+        }
+        .menu { gap: 22px; }
+        nav a { min-height: 64px; padding: 12px 18px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        nav a { transition: none; }
+        nav a:hover, nav a:active { transform: none; }
+      }
     </style>
   </head>
   <body>
-    <main>
-      <h1>RealityForge</h1>
-      <p>Photograph a round object and turn it into a 3D ball in your browser. Shoot it in the Hoop Game, then carry it to the Ramp Lab with one click. Both run on the same TypeScript core.</p>
-      <nav class="apps" aria-label="Experiences">
-        <a class="app" id="link-hoop" href="./hoop-game/"><strong>Hoop Game</strong><span>Photo to 3D, then shoot a basket. Open the ball in the Ramp Lab.</span></a>
-        <a class="app" id="link-lab" href="./ramp-lab/"><strong>Ramp Lab</strong><span>Roll the ball down a ramp, time it, compare tilts.</span></a>
-      </nav>
-      <ol>
-        <li>Hoop Game: <em>Example photo</em>, then <em>Generate 3D</em>, then <em>Launch</em>.</li>
-        <li><em>Open in Ramp Lab</em>: the same mesh appears there.</li>
-        <li>Run at two tilts and compare.</li>
-      </ol>
-      <small>Everything runs locally. Photos and models never leave this browser tab.</small>
+    <main class="hero">
+      <div class="menu">
+        <h1>RealityForge</h1>
+        <p class="tagline">Forge a 3D ball from a photo, then put it to the test.</p>
+        <nav aria-label="Main menu">
+          <a id="link-hoop" href="./hoop-game/">
+            <span class="label">Play Hoop Game</span>
+            <span class="purpose">Photo to 3D, then shoot for the basket.</span>
+          </a>
+          <a id="link-lab" href="./ramp-lab/">
+            <span class="label">Open Ramp Lab</span>
+            <span class="purpose">Roll the same ball down a ramp and compare tilts.</span>
+          </a>
+        </nav>
+        <p class="tip"><strong>How to play:</strong> in the Hoop Game, pick <em>Example photo</em>, press <em>Generate 3D</em> and score. Then <em>Open in Ramp Lab</em> carries your ball over.</p>
+        <p class="local">Runs locally. Photos and models never leave this browser tab.</p>
+      </div>
     </main>
   </body>
 </html>

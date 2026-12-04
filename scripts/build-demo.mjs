@@ -3,7 +3,7 @@
 // Apps use base './' so the folder works at / and under any subdirectory.
 // VITE_RF_SUITE=1 enables "Open in Ramp Lab" in the Hoop Game. Needs built packages.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,4 +25,7 @@ for (const app of apps) {
   }
 }
 copyFileSync(resolve(root, 'site/index.html'), resolve(out, 'index.html'));
+// Landing-page art (for example site/assets/forge-zombie.webp). Optional: the page has a color fallback.
+const assets = resolve(root, 'site/assets');
+if (existsSync(assets)) cpSync(assets, resolve(out, 'assets'), { recursive: true });
 console.log(`demo suite built in ${out}`);
